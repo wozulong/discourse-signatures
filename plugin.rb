@@ -47,11 +47,9 @@ after_initialize do
     allowed_groups = SiteSetting.signatures_allowed_groups_map
     return nil if allowed_groups.present? && !object.user.in_any_groups?(allowed_groups)
 
-    if SiteSetting.signatures_advanced_mode
-      object.user.custom_fields["signature_cooked"]
-    else
-      object.user.custom_fields["signature_url"]
-    end
+    key = SiteSetting.signatures_advanced_mode ? "signature_cooked" : "signature_url"
+    fields = @topic_view&.user_custom_fields || @options[:user_custom_fields]
+    fields ? fields.dig(object.user_id, key) : object.user.custom_fields[key]
   end
 
   on(:user_updated) do |user|
